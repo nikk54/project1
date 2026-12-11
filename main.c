@@ -1,23 +1,95 @@
-#include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
+
+/* given: read one line of stdin into dst without its newline */
+void read_line(char *dst) {
+    if (fgets(dst, 256, stdin) == NULL) {
+        dst[0] = '\0';
+        return;
+    }
+    size_t k = strlen(dst);
+    if (k > 0 && dst[k - 1] == '\n') {
+        dst[k - 1] = '\0';
+    }
+}
+
+/* given: read a count line, then that many text lines */
+int read_batch(char batch[][256]) {
+    char head[256];
+    read_line(head);
+    int count = 0;
+    /* sscanf is scanf reading from a string instead of from stdin */
+    sscanf(head, "%d", &count);
+    if (count < 0) count = 0;
+    if (count > 60) count = 60;
+    for (int i = 0; i < count; i++) {
+        read_line(batch[i]);
+    }
+    return count;
+}
 
 int main(void) {
-    int n;
-    scanf("%d\n", &n);
-    int *a = NULL;
-    a = malloc(n * sizeof *a);
-    if (a == NULL) {
-        fprintf(stderr, "no memeory for %d elem", n);
+    char morning[60][256];
+    char evening[60][256];
+    int n_morning = read_batch(morning);
+    int n_evening = read_batch(evening);
+    char path[] = "/tmp/diary.txt";
+
+    /* TODO 1: create the file at `path`, check for NULL, write each of the
+       n_morning lines in morning[] on its own line, then close it. */
+
+    FILE *fp = fopen(path, "w");
+
+    if (fp == NULL) {
+        perror("path");
         return 1;
     }
-    for (int i = 0; i < n; i++) {
-        scanf("%d\n", &a[i]);
+
+    for (int i = 0; i < n_morning; i++) {
+        fprintf(fp, "%s\n", morning[i]);
     }
-    long long sum = 0;
-    for (int i = n - 1; i >= 0; i--) {
-        printf("%d ", a[i]);
-        sum += a[i];
+
+    fclose(fp);
+
+    /* TODO 2: open the same file again so that the n_evening lines in
+       evening[] are added after the morning lines, check for NULL,
+       write them, then close it. */
+
+    fp = fopen(path, "a");
+
+    if (fp == NULL) {
+        perror("path");
+        return 1;
     }
-    printf("\n%lld", sum);
-    free(a);
+
+    for (int i = 0; i < n_evening; i++) {
+        fprintf(fp, "%s\n", evening[i]);
+    }
+
+    fclose(fp);
+
+    /* TODO 3: open the file for reading, check for NULL, and print every
+       line in it as <number>:<text> (numbered from 1, no newline inside
+       the text), close it, then print the total as below. */
+
+    fp = fopen(path, "r");
+
+    if (fp == NULL) {
+        perror("path");
+        return 1;
+    }
+
+
+    int total = 0;
+    char buf[256];
+
+    while (fgets(buf, sizeof buf, fp) != NULL) {
+        printf("%d:%s", ++total, buf);
+    }
+
+    (void) n_morning;
+    (void) n_evening;
+    (void) path;
+    printf("lines: %d\n", total);
+    return 0;
 }
