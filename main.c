@@ -1,15 +1,23 @@
+#include <stdlib.h>
 #include <stdio.h>
 
-typedef struct {
-    int x, y;
-} Point;
-
-int dist(Point a, Point b) {
-    return (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y);
-}
-
 int main(void) {
-    Point a = {0, 0}, b = {0, 0};
-    scanf("%d\n%d\n%d\n%d", &a.x, &a.y, &b.x, &b.y);
-    printf("%d", dist(a, b));
+    int n;
+    scanf("%d\n", &n);
+    int *a = NULL;
+    a = malloc(n * sizeof *a);
+    if (a == NULL) {
+        fprintf(stderr, "no memeory for %d elem", n);
+        return 1;
+    }
+    for (int i = 0; i < n; i++) {
+        scanf("%d\n", &a[i]);
+    }
+    long long sum = 0;
+    for (int i = n - 1; i >= 0; i--) {
+        printf("%d ", a[i]);
+        sum += a[i];
+    }
+    printf("\n%lld", sum);
+    free(a);
 }
