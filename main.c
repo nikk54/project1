@@ -1,13 +1,24 @@
 #include <stdio.h>
 
-int main(void) {
-    int n;
-    scanf("%d", &n);
-    long long ans = 0;
-    for (int i = 1; i <= n; i++) {
-        if (i % 2) {
-            ans += i;
-        }
+int clamp(int value, int lo, int hi) {
+    if (value <= lo) {
+        return lo;
     }
-    printf("%lld", ans);
+    if (value >= hi) {
+        return hi;
+    }else {
+        return value;
+    }
+}
+
+int main(void) {
+    int lo, hi;
+    scanf("%d %d\n", &lo, &hi);
+    int t;
+    scanf("%d\n", &t);
+    for (int i=0;i<t;i++) {
+        int value;
+        scanf("%d ", &value);
+        printf("%d\n", clamp(value, lo, hi));
+    }
 }
