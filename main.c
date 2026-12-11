@@ -1,14 +1,15 @@
 #include <stdio.h>
 
-void swap(int *a, int *b) {
-    int c = *a;
-    *a = *b;
-    *b = c;
+typedef struct {
+    int x, y;
+} Point;
+
+int dist(Point a, Point b) {
+    return (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y);
 }
 
 int main(void) {
-    int a, b;
-    scanf("%d %d", &a, &b);
-    swap(&a, &b);
-    printf("%d %d", a, b);
+    Point a = {0, 0}, b = {0, 0};
+    scanf("%d\n%d\n%d\n%d", &a.x, &a.y, &b.x, &b.y);
+    printf("%d", dist(a, b));
 }
